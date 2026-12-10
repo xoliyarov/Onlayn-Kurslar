@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCloud — Topshiriqlar</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-hover: #273549; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --primary-hover: #2563eb;
+      --success: #10b981; --warning: #f59e0b; --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 260px; background: var(--surface); border-right: 1px solid var(--border);
+      padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 24px; border-bottom: 1px solid var(--border); }
+    .brand-icon {
+      width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--purple));
+      border-radius: 10px; display: grid; place-items: center; font-weight: bold; font-size: 18px;
+    }
+    .brand h2 { font-size: 18px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .nav { margin-top: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      padding: 12px 14px; border-radius: 8px; color: var(--muted); text-decoration: none;
+      font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; transition: 0.2s;
+    }
+    .nav-item:hover { background: rgba(59, 130, 246, 0.12); color: var(--text); }
+    .nav-item.active { background: var(--primary); color: #fff; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.18); }
+    .main { flex: 1; padding: 28px 32px; overflow-y: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+    .topbar h1 { font-size: 24px; }
+    .topbar p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.5fr; gap: 20px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+    .card h3 { font-size: 16px; margin-bottom: 14px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .pill { font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px; display: inline-block; }
+    .pill-done { background: rgba(16,185,129,0.15); color: var(--success); }
+    .pill-wait { background: rgba(245,158,11,0.16); color: var(--warning); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } .sidebar { display: none; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-icon">EC</div>
+        <div>
+          <h2>EduCloud</h2>
+          <span>25-variant • LMS Tizimi</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-item" href="dashboard.html">📊 Boshqaruv paneli</a>
+        <a class="nav-item" href="courses_lessons.html">📚 Kurslar va Darslar <span class="badge">CRUD</span></a>
+        <a class="nav-item" href="students.html">👨‍🎓 Talabalar</a>
+        <a class="nav-item active" href="assignments.html">📝 Topshiriqlar</a>
+        <a class="nav-item" href="certificates.html">🎓 Sertifikatlar <span class="badge">API</span></a>
+        <a class="nav-item" href="Infrastrukturaviy va Hisobot bo'limi.html">☁️ Cloud &amp; CI/CD</a>
+      </nav>
+    </div>
+    <div style="font-size: 12px; color: var(--muted); padding: 10px; background: var(--bg); border-radius: 8px;">
+      Modul: <strong style="color:#fbbf24;">Topshiriqlar</strong>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Topshiriqlar</h1>
+        <p>Amaliy vazifalar, topshirish muddatlari va tekshiruv holati</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Yangi topshiriq yaratish</h3>
+        <form id="assignmentForm">
+          <div class="form-group">
+            <label for="taskTitle">Topshiriq nomi</label>
+            <input id="taskTitle" type="text" placeholder="Masalan: SQL so‘rovlar to‘plami" required />
+          </div>
+          <div class="form-group">
+            <label for="taskCourse">Kurs</label>
+            <input id="taskCourse" type="text" placeholder="Masalan: Ma’lumotlar bazasi" required />
+          </div>
+          <div class="form-group">
+            <label for="taskDeadline">Muddat</label>
+            <input id="taskDeadline" type="date" required />
+          </div>
+          <button type="submit" class="btn">+ Qo‘shish</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Topshiriqlar ro‘yxati</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Topshiriq</th>
+              <th>Kurs</th>
+              <th>Muddat</th>
+              <th>Holat</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="assignmentsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'educloud_assignments';
+      const defaults = [
+        { id: 1, title: '1-amaliy ish: UML diagramma', course: 'Dasturiy muhandislik', deadline: '2026-12-15', done: true },
+        { id: 2, title: '2-amaliy ish: Jadval sxemasi', course: 'Ma’lumotlar bazasi', deadline: '2026-12-18', done: false },
+        { id: 3, title: '3-amaliy ish: Docker fayl', course: 'Bulutli arxitektura', deadline: '2026-12-22', done: false }
+      ];
+
+      function getList() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(defaults));
+            return defaults.slice();
+          }
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : defaults.slice();
+        } catch (e) {
+          return defaults.slice();
+        }
+      }
+
+      function saveList(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+
+      function render() {
+        const list = getList();
+        const tbody = document.getElementById('assignmentsBody');
+        tbody.innerHTML = list.map(a => `
+          <tr>
+            <td><strong>${a.title}</strong></td>
+            <td>${a.course}</td>
+            <td>${a.deadline}</td>
+            <td><span class="pill ${a.done ? 'pill-done' : 'pill-wait'}">${a.done ? 'Tekshirildi' : 'Kutilmoqda'}</span></td>
+            <td><button type="button" class="btn btn-sm" data-id="${a.id}">${a.done ? 'Qaytarish' : 'Tasdiqlash'}</button></td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('button[data-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-id'));
+            const next = getList().map(item => item.id === id ? { ...item, done: !item.done } : item);
+            saveList(next);
+            render();
+          });
+        });
+      }
+
+      document.getElementById('assignmentForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('taskTitle').value.trim();
+        const course = document.getElementById('taskCourse').value.trim();
+        const deadline = document.getElementById('taskDeadline').value;
+        if (!title || !course || !deadline) return;
+
+        const list = getList();
+        list.push({ id: Date.now(), title, course, deadline, done: false });
+        saveList(list);
+        e.target.reset();
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

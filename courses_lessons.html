@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCloud — Kurslar, Darslar, Modullar va Testlar</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-hover: #273549; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --primary-hover: #2563eb;
+      --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 260px; background: var(--surface); border-right: 1px solid var(--border);
+      padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 24px; border-bottom: 1px solid var(--border); }
+    .brand-icon {
+      width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--purple));
+      border-radius: 10px; display: grid; place-items: center; font-weight: bold; font-size: 18px;
+    }
+    .brand h2 { font-size: 18px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .nav { margin-top: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      padding: 12px 14px; border-radius: 8px; color: var(--muted); text-decoration: none;
+      font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; transition: 0.2s;
+    }
+    .nav-item:hover { background: rgba(59, 130, 246, 0.12); color: var(--text); }
+    .nav-item.active { background: var(--primary); color: #fff; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.18); }
+
+    .main { flex: 1; padding: 28px 32px; overflow-y: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+    .topbar h1 { font-size: 24px; }
+    .topbar p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.6fr; gap: 20px; margin-bottom: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .card h3 { font-size: 16px; margin-bottom: 14px; }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 16px;
+      border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-del { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; }
+    .course-link { color: #60a5fa; font-weight: 600; cursor: pointer; text-decoration: underline; }
+
+    .lessons-steps { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .step-chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--bg); color: var(--muted); cursor: pointer;
+    }
+    .step-chip.current { border-color: var(--primary); color: #fff; background: rgba(59,130,246,0.22); }
+    .step-chip.done { border-color: var(--success); color: #34d399; background: rgba(16,185,129,0.12); }
+    .step-chip.locked { opacity: 0.45; cursor: not-allowed; }
+
+    .lesson-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+    }
+    .lesson-box h4 { font-size: 17px; margin-bottom: 10px; color: #93c5fd; }
+    .lesson-text { font-size: 14px; line-height: 1.65; color: var(--text); margin-bottom: 14px; }
+    .lesson-points { margin-left: 18px; margin-bottom: 16px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+    .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .mod-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .mod-card.active-mod { border-color: var(--primary); }
+    .pill { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px; display: inline-block; }
+    .pill-ok { background: rgba(16,185,129,0.15); color: var(--success); }
+    .pill-wait { background: rgba(148,163,184,0.15); color: var(--muted); }
+
+    .quiz-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .q-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .q-item:last-child { border-bottom: none; }
+    .q-title { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+    .opt-label {
+      display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px;
+      cursor: pointer; font-size: 13px; color: var(--text);
+    }
+    .opt-label:hover { background: var(--surface-hover); }
+    .opt-label input { width: auto; }
+
+    .result-banner {
+      margin-top: 18px; padding: 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); display: none;
+    }
+    .cert-pass { border-color: var(--success); background: rgba(16,185,129,0.1); }
+    .cert-fail { border-color: var(--warning); background: rgba(245,158,11,0.1); }
+
+    @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } .sidebar { display: none; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-icon">EC</div>
+        <div>
+          <h2>EduCloud</h2>
+          <span>25-variant • LMS Tizimi</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-item" href="dashboard.html">📊 Boshqaruv paneli</a>
+        <a class="nav-item active" href="courses_lessons.html">📚 Kurslar va Darslar <span class="badge">CRUD</span></a>
+        <a class="nav-item" href="students.html">👨‍🎓 Talabalar</a>
+        <a class="nav-item" href="assignments.html">📝 Topshiriqlar</a>
+        <a class="nav-item" href="certificates.html">🎓 Sertifikatlar <span class="badge">API</span></a>
+        <a class="nav-item" href="Infrastrukturaviy va Hisobot bo'limi.html">☁️ Cloud &amp; CI/CD</a>
+      </nav>
+    </div>
+    <div style="font-size: 12px; color: var(--muted); padding: 10px; background: var(--bg); border-radius: 8px;">
+      Darslar limiti: <strong style="color:#60a5fa;">Max 5 ta</strong><br>
+      Sertifikat: <strong style="color:#34d399;">92%+</strong>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Kurslar, Nazariy Darslar, Modullar va Testlar</h1>
+        <p>Avval 1–5 nazariy darsni ketma-ket o‘qing, so‘ng 3 modul (30 test) ni ishlab 92%+ bilan sertifikat oling</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Yangi kurs qo‘shish</h3>
+        <form id="courseForm">
+          <div class="form-group">
+            <label for="courseTitle">Kurs nomi</label>
+            <input id="courseTitle" type="text" placeholder="Masalan: Sun'iy intellekt asoslari" required />
+          </div>
+          <div class="form-group">
+            <label for="courseLessons">Darslar soni (maksimum 5 ta)</label>
+            <input id="courseLessons" type="number" min="1" max="5" value="5" required />
+          </div>
+          <div class="form-group">
+            <label for="courseLevel">Daraja</label>
+            <select id="courseLevel">
+              <option value="Boshlang‘ich">Boshlang‘ich</option>
+              <option value="O‘rta">O‘rta</option>
+              <option value="Murakkab">Murakkab</option>
+            </select>
+          </div>
+          <button type="submit" class="btn">+ Kurs qo‘shish</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Mavjud kurslar (<span id="courseTotal">0</span>)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Kurs nomi</th>
+              <th>Darslar</th>
+              <th>Daraja</th>
+              <th>Amal</th>
+            </tr>
+          </thead>
+          <tbody id="coursesBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="courseWorkspace" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+        <div>
+          <h3 id="activeCourseTitle" style="margin-bottom:4px; font-size:20px;">Kurs nomi</h3>
+          <span id="activeCourseMeta" style="font-size:13px; color:var(--muted);"></span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="closeCourseBtn">← Kurslar ro‘yxatiga qaytish</button>
+      </div>
+
+      <!-- 1-BOSQICH: NAZARIY DARSLAR (MAX 5 TA) -->
+      <div id="lessonsStage">
+        <h3 style="margin-bottom:10px;">1-bosqich: Nazariy darslar (ketma-ket o‘zlashtirish)</h3>
+        <div class="lessons-steps" id="lessonSteps"></div>
+        <div id="lessonViewer"></div>
+      </div>
+
+      <!-- 2-BOSQICH: 3 TA MODUL VA 30 TA TEST (DARSLAR TUGAGACH OCHILADI) -->
+      <div id="modulesStage" style="display:none; margin-top:20px;">
+        <h3 style="margin-bottom:10px;">2-bosqich: Modullar va Testlar (3 modul × 10 savol = 30 savol)</h3>
+        <div class="modules-grid" id="modulesContainer"></div>
+        <div id="quizArea"></div>
+        <div class="result-banner" id="finalResultBox"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const COURSES_KEY = 'educloud_courses';
+      const CERTS_KEY = 'educloud_certificates';
+
+      const defaultCourses = [
+        { id: 1, title: "Dasturiy ta’minot muhandisligi", lessonsCount: 5, level: "O‘rta" },
+        { id: 2, title: "Ma’lumotlar bazasi va SQL", lessonsCount: 5, level: "Boshlang‘ich" },
+        { id: 3, title: "Bulutli arxitektura va CI/CD", lessonsCount: 4, level: "Murakkab" }
+      ];
+
+      function clampLessonsCount(val) {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n < 1) return 1;
+        return Math.min(5, Math.floor(n));
+      }
+
+      function buildLessonsForCourse(course) {
+        const count = clampLessonsCount(course.lessonsCount);
+        const topics = [
+          {
+            title: "Kirish, maqsad va asosiy tushunchalar",
+            summary: `${course.title} fanining nazariy poydevori, tizim elementlari va asosiy atamalari o‘rganiladi. To‘g‘ri arxitektura va talablarni aniq belgilash loyiha muvaffaqiyatining birinchi shartidir.`,
+            points: [
+              "Asosiy tushuncha va tizim vazifalari aniq ajratiladi",
+              "Nazariy model amaliy masalaga tatbiq etiladi",
+              "Xatoliklarning oldini olish tamoyillari belgilanadi"
+            ],
+            fact: "Asosiy nazariy tamoyilga amal qilish"
+          },
+          {
+            title: "Tuzilma, modullar va o‘zaro bog‘lanish",
+            summary: `Tizimni mustaqil va qayta ishlatiladigan modullarga ajratish uning barqarorligini oshiradi. Har bir modul aniq kirish va chiqish ma’lumotlariga ega bo‘lishi lozim.`,
+            points: [
+              "Modullar o‘rtasidagi bog‘liqlik minimal darajada saqlanadi",
+              "Ma’lumotlar oqimi izchil va tekshirilgan bo‘ladi",
+              "Kengaytirish imkoniyati loyihalash bosqichidayoq hisobga olinadi"
+            ],
+            fact: "Modullarni aniq ajratish va bog‘lanishni boshqarish"
+          },
+          {
+            title: "Ma’lumotlar bilan ishlash va xavfsizlik",
+            summary: `Ma’lumotlarning yaxlitligi, to‘g‘riligi va ruxsatsiz o‘zgarishlardan himoyalanishi muhim nazariy qoidadir. Kiruvchi ma’lumotlar doimiy tekshiruvdan o‘tkaziladi.`,
+            points: [
+              "Kiruvchi qiymatlar validatsiya qilinadi",
+              "Ma’lumotlarning zaxira nusxasi va tiklash tartibi ko‘zda tutiladi",
+              "Ruxsatlar va kirish darajalari cheklanadi"
+            ],
+            fact: "Ma’lumotlarni tekshirish va yaxlitligini saqlash"
+          },
+          {
+            title: "Samaradorlik, sinov va nazorat",
+            summary: `Yaratilgan yechimning ishlash tezligi va ishonchliligi test ssenariylari orqali tekshiriladi. Kamchiliklar aniqlanib, tizim bosqichma-bosqich takomillashtiriladi.`,
+            points: [
+              "Chegaraviy va kutilmagan holatlar sinovdan o‘tkaziladi",
+              "Ishlash vaqti va resurs sarfi tahlil qilinadi",
+              "Natijalar mezonlar asosida baholanadi"
+            ],
+            fact: "Tizimli sinov va samaradorlikni nazorat qilish"
+          },
+          {
+            title: "Yakuniy tahlil, hujjatlashtirish va amaliy xulosa",
+            summary: `Bajarilgan ishlar umumlashtiriladi, natijalar hujjatlashtiriladi va keyingi rivojlantirish yo‘nalishlari belgilanadi. Nazariy bilimlar amaliy natija bilan mustahkamlanadi.`,
+            points: [
+              "Asosiy natijalar va ko‘rsatkichlar qayd etiladi",
+              "Texnik tavsif va foydalanish tartibi rasmiylashtiriladi",
+              "Yakuniy baholash mezonlari tekshiriladi"
+            ],
+            fact: "Natijalarni tahlil qilish va hujjatlashtirish"
+          }
+        ];
+
+        return topics.slice(0, count).map((t, idx) => ({
+          number: idx + 1,
+          title: `${idx + 1}-dars: ${t.title}`,
+          summary: t.summary,
+          points: t.points,
+          fact: t.fact
+        }));
+      }
+
+      function buildQuestionsForModule(courseTitle, modIndex, lessons) {
+        const questions = [];
+        for (let q = 1; q <= 10; q++) {
+          const sourceLesson = lessons[(q - 1) % lessons.length];
+          const correctIndex = (modIndex + q) % 3;
+          const rightOption = `${sourceLesson.fact} (${sourceLesson.number}-dars asosida)`;
+          const wrong1 = `Dars mazmuniga zid bo‘lgan tasodifiy amal #${q}`;
+          const wrong2 = `Hech qanday nazariy asosga ega bo‘lmagan usul #${q}`;
+
+          const options = [wrong1, wrong2];
+          options.splice(correctIndex, 0, rightOption);
+
+          questions.push({
+            id: `m${modIndex}_q${q}`,
+            text: `${q}-savol (${modIndex}-modul • ${sourceLesson.number}-dars asosida): "${courseTitle}" bo‘yicha qaysi yondashuv to‘g‘ri?`,
+            options: options.map((opt, i) => `${['A', 'B', 'C'][i]}) ${opt}`),
+            correct: correctIndex
+          });
+        }
+        return questions;
+      }
+
+      function buildModulesForCourse(courseTitle, lessons) {
+        const names = [
+          '1-modul: Nazariy asoslar va tuzilma',
+          '2-modul: Ma’lumotlar va amaliy yechimlar',
+          '3-modul: Sinov, nazorat va yakuniy natija'
+        ];
+        return [1, 2, 3].map((idx, i) => ({
+          index: idx,
+          title: names[i],
+          questions: buildQuestionsForModule(courseTitle, idx, lessons)
+        }));
+      }
+
+      function getCourses() {
+        try {
+          const raw = localStorage.getItem(COURSES_KEY);
+          if (!raw) {
+            localStorage.setItem(COURSES_KEY, JSON.stringify(defaultCourses));
+            return defaultCourses.slice();
+          }
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || !parsed.length) return defaultCourses.slice();
+          return parsed.map(c => ({
+            ...c,
+            lessonsCount: clampLessonsCount(c.lessonsCount ?? c.lessons ?? 5)
+          }));
+        } catch (e) {
+          return defaultCourses.slice();
+        }
+      }
+
+      function saveCourses(list) {
+        localStorage.setItem(COURSES_KEY, JSON.stringify(list));
+      }
+
+      let currentCourse = null;
+      let currentLessons = [];
+      let completedLessonNumbers = [];
+      let currentLessonIndex = 0;
+
+      let currentModules = [];
+      let activeModuleIndex = 1;
+      let moduleScores = {};
+      let certificateIssuedForCourse = false;
+
+      function renderCoursesTable() {
+        const list = getCourses();
+        document.getElementById('courseTotal').textContent = list.length;
+        const tbody = document.getElementById('coursesBody');
+
+        tbody.innerHTML = list.map(c => `
+          <tr>
+            <td><span class="course-link" data-open="${c.id}">${c.title}</span></td>
+            <td>${c.lessonsCount} dars (max 5) • 3 modul</td>
+            <td>${c.level}</td>
+            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" data-open="${c.id}">Kirish</button>
+              <button type="button" class="btn btn-sm btn-del" data-del="${c.id}">O‘chirish</button>
+            </td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('[data-open]').forEach(el => {
+          el.addEventListener('click', () => {
+            const id = Number(el.getAttribute('data-open'));
+            const found = getCourses().find(item => item.id === id);
+            if (found) openCourse(found);
+          });
+        });
+
+        tbody.querySelectorAll('[data-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = Number(btn.getAttribute('data-del'));
+            const next = getCourses().filter(item => item.id !== id);
+            saveCourses(next);
+            if (currentCourse && currentCourse.id === id) {
+              document.getElementById('courseWorkspace').style.display = 'none';
+              currentCourse = null;
+            }
+            renderCoursesTable();
+          });
+        });
+      }
+
+      function openCourse(course) {
+        currentCourse = course;
+        currentLessons = buildLessonsForCourse(course);
+        completedLessonNumbers = [];
+        currentLessonIndex = 0;
+
+        currentModules = buildModulesForCourse(course.title, currentLessons);
+        activeModuleIndex = 1;
+        moduleScores = {};
+        certificateIssuedForCourse = false;
+
+        document.getElementById('activeCourseTitle').textContent = course.title;
+        document.getElementById('activeCourseMeta').textContent =
+          `Daraja: ${course.level} • ${currentLessons.length} ta nazariy dars (max 5) • 3 ta modul (30 ta test)`;
+
+        document.getElementById('modulesStage').style.display = 'none';
+        document.getElementById('finalResultBox').style.display = 'none';
+        document.getElementById('courseWorkspace').style.display = 'block';
+
+        renderLessonsStage();
+        document.getElementById('courseWorkspace').scrollIntoView({ behavior: 'smooth' });
+      }
+
+      function isLessonUnlocked(idx) {
+        if (idx === 0) return true;
+        const prevNum = currentLessons[idx - 1].number;
+        return completedLessonNumbers.includes(prevNum);
+      }
+
+      function renderLessonsStage() {
+        const stepsEl = document.getElementById('lessonSteps');
+        stepsEl.innerHTML = currentLessons.map((les, idx) => {
+          const isDone = completedLessonNumbers.includes(les.number);
+          const unlocked = isLessonUnlocked(idx);
+          const isCurrent = idx === currentLessonIndex;
+          const cls = [
+            'step-chip',
+            isCurrent ? 'current' : '',
+            isDone ? 'done' : '',
+            !unlocked ? 'locked' : ''
+          ].filter(Boolean).join(' ');
+
+          return `
+            <button type="button" class="${cls}" data-lidx="${idx}" ${!unlocked ? 'disabled' : ''}>
+              ${les.number}-dars ${isDone ? '✓' : (!unlocked ? '🔒' : '')}
+            </button>
+          `;
+        }).join('');
+
+        stepsEl.querySelectorAll('button[data-lidx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-lidx'));
+            if (isLessonUnlocked(idx)) {
+              currentLessonIndex = idx;
+              renderLessonsStage();
+            }
+          });
+        });
+
+        const les = currentLessons[currentLessonIndex];
+        const alreadyConfirmed = completedLessonNumbers.includes(les.number);
+        const isLastLesson = currentLessonIndex === currentLessons.length - 1;
+
+        const viewerEl = document.getElementById('lessonViewer');
+        viewerEl.innerHTML = `
+          <div class="lesson-box">
+            <h4>${les.title}</h4>
+            <p class="lesson-text">${les.summary}</p>
+            <ul class="lesson-points">
+              ${les.points.map(pt => `<li>${pt}</li>`).join('')}
+            </ul>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <button type="button" class="btn btn-success" id="confirmLessonBtn" ${alreadyConfirmed ? 'disabled' : ''}>
+                ${alreadyConfirmed
+                  ? `✓ ${les.number}-dars bilan tanishilgan`
+                  : `${les.number}-dars bn tanishdim`}
+              </button>
+              ${alreadyConfirmed && !isLastLesson
+                ? `<button type="button" class="btn" id="goNextLessonBtn">${les.number + 1}-darsga o‘tish →</button>`
+                : ''}
+            </div>
+          </div>
+        `;
+
+        const confirmBtn = document.getElementById('confirmLessonBtn');
+        if (confirmBtn && !alreadyConfirmed) {
+          confirmBtn.addEventListener('click', () => {
+            if (!completedLessonNumbers.includes(les.number)) {
+              completedLessonNumbers.push(les.number);
+            }
+            if (currentLessonIndex < currentLessons.length - 1) {
+              currentLessonIndex += 1;
+            } else {
+              unlockModulesStage();
+            }
+            renderLessonsStage();
+          });
+        }
+
+        const nextBtn = document.getElementById('goNextLessonBtn');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            if (currentLessonIndex < currentLessons.length - 1 && isLessonUnlocked(currentLessonIndex + 1)) {
+              currentLessonIndex += 1;
+              renderLessonsStage();
+            }
+          });
+        }
+      }
+
+      function unlockModulesStage() {
+        const modStage = document.getElementById('modulesStage');
+        modStage.style.display = 'block';
+        renderModules();
+        renderQuiz(activeModuleIndex);
+      }
+
+      function renderModules() {
+        const container = document.getElementById('modulesContainer');
+        container.innerHTML = currentModules.map(m => {
+          const score = moduleScores[m.index];
+          const isDone = Boolean(score);
+          return `
+            <div class="mod-card ${m.index === activeModuleIndex ? 'active-mod' : ''}">
+              <div>
+                <span class="pill ${isDone ? 'pill-ok' : 'pill-wait'}">
+                  ${isDone ? `Ishlandi: ${score.correct}/10 (${score.percent}%)` : 'Ishlanmagan'}
+                </span>
+                <h4 style="margin-top:8px; font-size:15px;">${m.title}</h4>
+                <p style="font-size:12px; color:var(--muted); margin-top:4px;">10 ta test savoli (darslar asosida)</p>
+              </div>
+              <button type="button" class="btn btn-sm ${m.index === activeModuleIndex ? '' : 'btn-outline'}" data-mod="${m.index}">
+                ${isDone ? 'Qayta ishlash' : 'Testni boshlash'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button[data-mod]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            activeModuleIndex = Number(btn.getAttribute('data-mod'));
+            renderModules();
+            renderQuiz(activeModuleIndex);
+          });
+        });
+      }
+
+      function renderQuiz(modIdx) {
+        const mod = currentModules.find(m => m.index === modIdx);
+        if (!mod) return;
+
+        const quizArea = document.getElementById('quizArea');
+        quizArea.innerHTML = `
+          <div class="quiz-box">
+            <h3 style="margin-bottom:12px;">${mod.title} — 10 ta test savoli</h3>
+            <form id="modQuizForm">
+              ${mod.questions.map((q, idx) => `
+                <div class="q-item">
+                  <div class="q-title">${q.text}</div>
+                  ${q.options.map((opt, oIdx) => `
+                    <label class="opt-label">
+                      <input type="radio" name="q_${idx}" value="${oIdx}" required />
+                      <span>${opt}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              `).join('')}
+              <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-success">${mod.index}-modul testini yakunlash</button>
+              </div>
+            </form>
+          </div>
+        `;
+
+        document.getElementById('modQuizForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          let correctCount = 0;
+          mod.questions.forEach((q, idx) => {
+            const checked = e.target.querySelector(`input[name="q_${idx}"]:checked`);
+            if (checked && Number(checked.value) === q.correct) {
+              correctCount++;
+            }
+          });
+
+          const percent = Math.round((correctCount / mod.questions.length) * 100);
+          moduleScores[mod.index] = {
+            correct: correctCount,
+            total: mod.questions.length,
+            percent
+          };
+
+          const nextUnfinished = [1, 2, 3].find(i => !moduleScores[i]);
+          if (nextUnfinished) {
+            activeModuleIndex = nextUnfinished;
+          }
+
+          renderModules();
+          renderQuiz(activeModuleIndex);
+          evaluateCourseCompletion();
+        });
+      }
+
+      function issueCertificate(courseTitle, finalPercent) {
+        if (certificateIssuedForCourse) return;
+        certificateIssuedForCourse = true;
+
+        try {
+          const raw = localStorage.getItem(CERTS_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          const certs = Array.isArray(list) ? list : [];
+          certs.push({
+            id: 'CERT-' + Math.floor(1000 + Math.random() * 9000),
+            student: 'Talaba (25-variant)',
+            course: courseTitle,
+            score: `${finalPercent}%`,
+            date: new Date().toISOString().slice(0, 10)
+          });
+          localStorage.setItem(CERTS_KEY, JSON.stringify(certs));
+        } catch (e) {}
+      }
+
+      function evaluateCourseCompletion() {
+        const completedCount = [1, 2, 3].filter(i => Boolean(moduleScores[i])).length;
+        const box = document.getElementById('finalResultBox');
+        if (completedCount < 3) {
+          box.style.display = 'none';
+          return;
+        }
+
+        const totalCorrect =
+          (moduleScores[1]?.correct || 0) +
+          (moduleScores[2]?.correct || 0) +
+          (moduleScores[3]?.correct || 0);
+        const totalQuestions = 30;
+        const avgPercent = Number(((totalCorrect / totalQuestions) * 100).toFixed(1));
+
+        box.style.display = 'block';
+        if (avgPercent > 92) {
+          issueCertificate(currentCourse.title, avgPercent);
+          box.className = 'result-banner cert-pass';
+          box.innerHTML = `
+            <h3 style="color:#34d399; margin-bottom:6px;">🎓 Tabriklaymiz! Sertifikat berildi!</h3>
+            <p style="font-size:14px;">
+              3 ta modul bo‘yicha umumiy natija: <strong>${totalCorrect} / ${totalQuestions} (${avgPercent}%)</strong>.
+              Natija <strong>92% dan yuqori</strong> bo‘lgani uchun <strong>${currentCourse.title}</strong> kursi bo‘yicha sertifikat rasmiylashtirildi va <strong>Sertifikatlar</strong> bo‘limiga qo‘shildi.
+            </p>
+          `;
+        } else {
+          box.className = 'result-banner cert-fail';
+          box.innerHTML = `
+            <h3 style="color:#fbbf24; margin-bottom:6px;">Natija 92% dan past</h3>
+            <p style="font-size:14px;">
+              3 ta modul bo‘yicha umumiy natija: <strong>${totalCorrect} / ${totalQuestions} (${avgPercent}%)</strong>.
+              Sertifikat olish uchun natija <strong>92% dan yuqori</strong> bo‘lishi kerak. Istalgan modulni qayta ishlab natijani oshirishingiz mumkin.
+            </p>
+          `;
+        }
+      }
+
+      document.getElementById('closeCourseBtn').addEventListener('click', () => {
+        document.getElementById('courseWorkspace').style.display = 'none';
+        currentCourse = null;
+      });
+
+      document.getElementById('courseForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('courseTitle').value.trim();
+        const lessonsCount = clampLessonsCount(document.getElementById('courseLessons').value);
+        const level = document.getElementById('courseLevel').value;
+        if (!title) return;
+
+        const list = getCourses();
+        list.push({ id: Date.now(), title, lessonsCount, level });
+        saveCourses(list);
+        e.target.reset();
+        document.getElementById('courseLessons').value = 5;
+        renderCoursesTable();
+      });
+
+      renderCoursesTable();
+    })();
+  </script>
+</body>
+</html>

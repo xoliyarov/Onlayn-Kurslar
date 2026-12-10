@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCloud — Talabalar Bo'limi</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-hover: #273549; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --primary-hover: #2563eb;
+      --success: #10b981; --warning: #f59e0b; --danger: #ef4444; --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 260px; background: var(--surface); border-right: 1px solid var(--border);
+      padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 24px; border-bottom: 1px solid var(--border); }
+    .brand-icon {
+      width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--purple));
+      border-radius: 10px; display: grid; place-items: center; font-weight: bold; font-size: 18px;
+    }
+    .brand h2 { font-size: 18px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .nav { margin-top: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      padding: 12px 14px; border-radius: 8px; color: var(--muted); text-decoration: none;
+      font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; transition: 0.2s;
+    }
+    .nav-item:hover { background: rgba(59, 130, 246, 0.12); color: var(--text); }
+    .nav-item.active { background: var(--primary); color: #fff; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.18); }
+
+    .main { flex: 1; padding: 28px 32px; overflow-y: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+    .topbar h1 { font-size: 24px; }
+    .topbar p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 18px;
+      border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex;
+      align-items: center; gap: 8px; transition: 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-hover); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 6px; }
+    .btn-success { background: rgba(16, 185, 129, 0.15); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .btn-success:hover { background: rgba(16, 185, 129, 0.25); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .stat-card span { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+    .stat-card strong { font-size: 24px; }
+
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 18px; flex-wrap: wrap; background: var(--surface); padding: 14px 16px;
+      border-radius: 12px; border: 1px solid var(--border);
+    }
+    .search-box { position: relative; flex: 1; min-width: 240px; }
+    .search-box input, select {
+      width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+    }
+    .search-box input:focus, select:focus { border-color: var(--primary); }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; }
+    .filters select { width: auto; min-width: 170px; }
+
+    .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th {
+      padding: 14px 16px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--muted); border-bottom: 1px solid var(--border); background: rgba(15, 23, 42, 0.45);
+    }
+    td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+    .student-info { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%; background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa; display: grid; place-items: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+    }
+    .student-name { font-weight: 600; color: var(--text); }
+    .student-email { font-size: 12px; color: var(--muted); }
+
+    .progress-wrap { width: 140px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; }
+    .progress-bar { height: 7px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s; }
+
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; display: inline-block;
+    }
+    .pill-active { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+    .pill-done { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+    .pill-warn { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: none;
+      place-items: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      width: 100%; max-width: 480px; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .modal h3 { font-size: 18px; margin-bottom: 16px; }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 14px;
+    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+
+    @media (max-width: 900px) {
+      .sidebar { display: none; }
+      .main { padding: 20px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-icon">EC</div>
+        <div>
+          <h2>EduCloud</h2>
+          <span>25-variant • LMS Tizimi</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-item" href="dashboard.html">📊 Boshqaruv paneli</a>
+        <a class="nav-item" href="courses_lessons.html">📚 Kurslar va Darslar <span class="badge">CRUD</span></a>
+        <a class="nav-item active" href="students.html">👨‍🎓 Talabalar</a>
+        <a class="nav-item" href="assignments.html">📝 Topshiriqlar</a>
+        <a class="nav-item" href="certificates.html">🎓 Sertifikatlar <span class="badge">API</span></a>
+        <a class="nav-item" href="Infrastrukturaviy va Hisobot bo'limi.html">☁️ Cloud &amp; CI/CD</a>
+      </nav>
+    </div>
+    <div style="font-size: 12px; color: var(--muted); padding: 12px; background: var(--bg); border-radius: 8px;">
+      DB Jadval: <strong style="color: var(--text);">students</strong><br/>
+      Foreign Key: <code style="color: #60a5fa;">course_id</code>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Talabalar Bo'limi</h1>
+        <p>Talabalarni ro'yxatga olish, kurslarga biriktirish va o'zlashtirish ko'rsatkichlarini boshqarish</p>
+      </div>
+      <button class="btn" id="openAddModalBtn">+ Yangi talaba qo'shish</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>Jami talabalar</span>
+        <strong id="statTotal">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Faol o'qiyotganlar</span>
+        <strong id="statActive" style="color: #60a5fa;">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>Sertifikatga tayyor (≥90%)</span>
+        <strong id="statReady" style="color: var(--success);">0</strong>
+      </div>
+      <div class="stat-card">
+        <span>O'rtacha o'zlashtirish</span>
+        <strong id="statAvg" style="color: var(--warning);">0%</strong>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="🔍 Ism, familiya, guruh yoki email bo'yicha qidirish..." />
+      </div>
+      <div class="filters">
+        <select id="courseFilter">
+          <option value="ALL">Barcha kurslar</option>
+        </select>
+        <select id="statusFilter">
+          <option value="ALL">Barcha holatlar</option>
+          <option value="ACTIVE">O'qimoqda</option>
+          <option value="READY">Sertifikatga tayyor</option>
+          <option value="LOW">Past o'zlashtirish (&lt;50%)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Talaba</th>
+            <th>Guruh</th>
+            <th>Biriktirilgan kurs</th>
+            <th>O'zlashtirish</th>
+            <th>Holati</th>
+            <th>Amallar</th>
+          </tr>
+        </thead>
+        <tbody id="studentsTableBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState" style="display: none;">
+        Mos keluvchi talabalar topilmadi. Filterni o'zgartiring yoki yangi talaba qo'shing.
+      </div>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="studentModal">
+    <div class="modal">
+      <h3 id="modalTitle">Yangi talaba qo'shish</h3>
+      <form id="studentForm">
+        <input type="hidden" id="studentId" />
+        <div class="form-group">
+          <label for="fullName">Talaba F.I.Sh. *</label>
+          <input type="text" id="fullName" required placeholder="Masalan: Xoliyarov Alisher" />
+        </div>
+        <div class="form-group">
+          <label for="email">Elektron pochta (Email) *</label>
+          <input type="email" id="email" required placeholder="talaba@samdu.uz" />
+        </div>
+        <div class="form-group">
+          <label for="courseSelect">Kursga biriktirish *</label>
+          <select id="courseSelect" required></select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelModalBtn">Bekor qilish</button>
+          <button type="submit" class="btn" id="saveStudentBtn">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STUDENTS_KEY = 'educloud_students';
+    const COURSES_KEY = 'educloud_courses';
+
+    const defaultCourses = [
+      { id: 1, title: "Dasturiy ta'minot muhandisligi" },
+      { id: 2, title: "Ma'lumotlar bazasi va SQL" },
+      { id: 3, title: "Bulutli arxitektura va CI/CD" }
+    ];
+
+    const defaultStudents = [
+      { id: 101, fullName: "Azizbek Karimov", email: "aziz.karimov@samdu.uz", group: "DI-23-01", courseId: 1, progress: 100 },
+      { id: 102, fullName: "Madina Rasulova", email: "madina.r@samdu.uz", group: "DI-23-01", courseId: 2, progress: 75 },
+      { id: 103, fullName: "Jasur Toshmatov", email: "jasur.t@samdu.uz", group: "DI-23-02", courseId: 3, progress: 50 },
+      { id: 104, fullName: "Dilnoza Ergashova", email: "dilnoza.e@samdu.uz", group: "DI-23-02", courseId: 1, progress: 100 }
+    ];
+
+    function getCourses() {
+      try {
+        const raw = localStorage.getItem(COURSES_KEY);
+        if (!raw) return defaultCourses;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed : defaultCourses;
+      } catch (e) {
+        return defaultCourses;
+      }
+    }
+
+    function getStudents() {
+      try {
+        const raw = localStorage.getItem(STUDENTS_KEY);
+        if (!raw) {
+          localStorage.setItem(STUDENTS_KEY, JSON.stringify(defaultStudents));
+          return [...defaultStudents];
+        }
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...defaultStudents];
+      } catch (e) {
+        return [...defaultStudents];
+      }
+    }
+
+    function saveStudents(list) {
+      localStorage.setItem(STUDENTS_KEY, JSON.stringify(list));
+    }
+
+    function getCourseName(courseId) {
+      const c = getCourses().find(item => String(item.id) === String(courseId));
+      return c ? c.title : "Biriktirilmagan";
+    }
+
+    function getInitials(name) {
+      return name.trim().split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() || '').join('');
+    }
+
+    function populateCourseDropdowns() {
+      const courses = getCourses();
+      const select = document.getElementById('courseSelect');
+      const filter = document.getElementById('courseFilter');
+      const prevFilter = filter.value;
+
+      select.innerHTML = courses.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+      filter.innerHTML = `<option value="ALL">Barcha kurslar</option>` +
+        courses.map(c => `<option value="${c.id}">${c.title}</option>`).join('');
+
+      if ([...filter.options].some(o => o.value === prevFilter)) {
+        filter.value = prevFilter;
+      }
+    }
+
+    function renderStats(students) {
+      const total = students.length;
+      const ready = students.filter(s => s.progress >= 90).length;
+      const active = students.filter(s => s.progress < 90).length;
+      const avg = total ? Math.round(students.reduce((acc, s) => acc + Number(s.progress || 0), 0) / total) : 0;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statActive').textContent = active;
+      document.getElementById('statReady').textContent = ready;
+      document.getElementById('statAvg').textContent = `${avg}%`;
+    }
+
+    function renderTable() {
+      const students = getStudents();
+      renderStats(students);
+
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const courseVal = document.getElementById('courseFilter').value;
+      const statusVal = document.getElementById('statusFilter').value;
+
+      const filtered = students.filter(s => {
+        const matchesQuery = !q ||
+          (s.fullName || '').toLowerCase().includes(q) ||
+          (s.email || '').toLowerCase().includes(q) ||
+          (s.group || '').toLowerCase().includes(q) ||
+          getCourseName(s.courseId).toLowerCase().includes(q);
+
+        const matchesCourse = courseVal === 'ALL' || String(s.courseId) === String(courseVal);
+
+        let matchesStatus = true;
+        if (statusVal === 'READY') matchesStatus = s.progress >= 90;
+        else if (statusVal === 'ACTIVE') matchesStatus = s.progress >= 50 && s.progress < 90;
+        else if (statusVal === 'LOW') matchesStatus = s.progress < 50;
+
+        return matchesQuery && matchesCourse && matchesStatus;
+      });
+
+      const tbody = document.getElementById('studentsTableBody');
+      const empty = document.getElementById('emptyState');
+
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      tbody.innerHTML = filtered.map(s => {
+        const prog = Math.min(100, Math.max(0, Number(s.progress || 0)));
+        const color = prog >= 90 ? 'var(--success)' : prog >= 50 ? 'var(--primary)' : 'var(--warning)';
+        const pill = prog >= 90
+          ? `<span class="pill pill-done">✓ Sertifikatga tayyor</span>`
+          : prog >= 50
+            ? `<span class="pill pill-active">● O'qimoqda</span>`
+            : `<span class="pill pill-warn">! Boshlang'ich</span>`;
+
+        return `
+          <tr>
+            <td>
+              <div class="student-info">
+                <div class="avatar">${getInitials(s.fullName)}</div>
+                <div>
+                  <div class="student-name">${s.fullName}</div>
+                  <div class="student-email">${s.email}</div>
+                </div>
+              </div>
+            </td>
+            <td><strong>${s.group || 'Umumiy'}</strong></td>
+            <td>${getCourseName(s.courseId)}</td>
+            <td>
+              <div class="progress-wrap">
+                <div class="progress-label"><span>Jarayon</span><strong>${prog}%</strong></div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: ${prog}%; background: ${color};"></div>
+                </div>
+              </div>
+            </td>
+            <td>${pill}</td>
+            <td>
+              <div class="actions">
+                <button class="btn btn-sm btn-success" onclick="bumpProgress(${s.id}, 25)" title="+25% o'zlashtirish">+25%</button>
+                <button class="btn btn-sm btn-outline" onclick="openEditModal(${s.id})" title="Tahrirlash">✎</button>
+                <button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})" title="O'chirish">🗑</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    const modal = document.getElementById('studentModal');
+    const form = document.getElementById('studentForm');
+
+    function openAddModal() {
+      populateCourseDropdowns();
+      document.getElementById('modalTitle').textContent = "Yangi talaba qo'shish";
+      document.getElementById('studentId').value = '';
+      form.reset();
+      modal.classList.add('open');
+      document.getElementById('fullName').focus();
+    }
+
+    function openEditModal(id) {
+      populateCourseDropdowns();
+      const s = getStudents().find(item => item.id === id);
+      if (!s) return;
+      document.getElementById('modalTitle').textContent = "Talaba ma'lumotlarini tahrirlash";
+      document.getElementById('studentId').value = s.id;
+      document.getElementById('fullName').value = s.fullName;
+      document.getElementById('email').value = s.email;
+      document.getElementById('courseSelect').value = s.courseId;
+      modal.classList.add('open');
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+    }
+
+    function bumpProgress(id, delta) {
+      const list = getStudents().map(s => {
+        if (s.id === id) {
+          return { ...s, progress: Math.min(100, Number(s.progress || 0) + delta) };
+        }
+        return s;
+      });
+      saveStudents(list);
+      renderTable();
+    }
+
+    function deleteStudent(id) {
+      if (!confirm("Ushbu talabani ro'yxatdan o'chirishni tasdiqlaysizmi?")) return;
+      const list = getStudents().filter(s => s.id !== id);
+      saveStudents(list);
+      renderTable();
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById('studentId').value;
+      const fullName = document.getElementById('fullName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const courseId = Number(document.getElementById('courseSelect').value);
+
+      if (!fullName || !email) return;
+
+      const list = getStudents();
+      if (idVal) {
+        const updated = list.map(s => String(s.id) === String(idVal)
+          ? { ...s, fullName, email, courseId }
+          : s
+        );
+        saveStudents(updated);
+      } else {
+        list.unshift({
+          id: Date.now(),
+          fullName,
+          email,
+          group: 'Umumiy',
+          courseId,
+          progress: 0
+        });
+        saveStudents(list);
+      }
+
+      closeModal();
+      renderTable();
+    });
+
+    document.getElementById('openAddModalBtn').addEventListener('click', openAddModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    document.getElementById('searchInput').addEventListener('input', renderTable);
+    document.getElementById('courseFilter').addEventListener('change', renderTable);
+    document.getElementById('statusFilter').addEventListener('change', renderTable);
+
+    populateCourseDropdowns();
+    renderTable();
+  </script>
+</body>
+</html>

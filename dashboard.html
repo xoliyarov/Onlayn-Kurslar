@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduCloud — Boshqaruv paneli</title>
+  <style>
+    :root {
+      --bg: #0f172a; --surface: #1e293b; --surface-hover: #273549; --border: #334155;
+      --text: #f8fafc; --muted: #94a3b8; --primary: #3b82f6; --primary-hover: #2563eb;
+      --success: #10b981; --warning: #f59e0b; --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 260px; background: var(--surface); border-right: 1px solid var(--border);
+      padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px 24px; border-bottom: 1px solid var(--border); }
+    .brand-icon {
+      width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--purple));
+      border-radius: 10px; display: grid; place-items: center; font-weight: bold; font-size: 18px;
+    }
+    .brand h2 { font-size: 18px; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .nav { margin-top: 20px; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      padding: 12px 14px; border-radius: 8px; color: var(--muted); text-decoration: none;
+      font-size: 14px; font-weight: 500; display: flex; align-items: center; justify-content: space-between; transition: 0.2s;
+    }
+    .nav-item:hover { background: rgba(59, 130, 246, 0.12); color: var(--text); }
+    .nav-item.active { background: var(--primary); color: #fff; }
+    .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255,255,255,0.18); }
+
+    .main { flex: 1; padding: 28px 32px; overflow-y: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+    .topbar h1 { font-size: 24px; }
+    .topbar p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+    .stat-card span { font-size: 12px; color: var(--muted); display: block; margin-bottom: 6px; }
+    .stat-card strong { font-size: 22px; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 22px; }
+    .card h3 { font-size: 16px; margin-bottom: 14px; }
+
+    .quick-links {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .q-link {
+      display: block; padding: 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); text-decoration: none; font-size: 14px; font-weight: 600; transition: 0.2s;
+    }
+    .q-link:hover { border-color: var(--primary); background: var(--surface-hover); }
+    .q-link span { display: block; font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 4px; }
+
+    /* KURSLAR SLAYDERI */
+    .slider-wrap {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      min-height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 34px;
+      transition: background 0.7s ease;
+    }
+    .slider-bg-icon {
+      position: absolute;
+      right: 36px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 110px;
+      opacity: 0.16;
+      pointer-events: none;
+      user-select: none;
+      transition: transform 0.6s ease, opacity 0.6s ease;
+    }
+    .slider-content {
+      position: relative;
+      z-index: 2;
+      max-width: 640px;
+      animation: fadeSlide 0.5s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .slider-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      margin-bottom: 10px;
+      backdrop-filter: blur(4px);
+    }
+    .slider-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+    .slider-desc {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .slider-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .slider-btn {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .slider-btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .slider-dots {
+      position: absolute;
+      bottom: 14px;
+      right: 24px;
+      z-index: 3;
+      display: flex;
+      gap: 7px;
+    }
+    .s-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .s-dot.active {
+      width: 24px;
+      background: #ffffff;
+    }
+
+    @media (max-width: 1100px) { .quick-links { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 1024px) { .sidebar { display: none; } }
+    @media (max-width: 600px) { .quick-links { grid-template-columns: 1fr; } .slider-bg-icon { font-size: 70px; right: 16px; } }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-icon">EC</div>
+        <div>
+          <h2>EduCloud</h2>
+          <span>Onlayn ta’lim platformasi</span>
+        </div>
+      </div>
+      <nav class="nav">
+        <a class="nav-item active" href="dashboard.html">📊 Boshqaruv paneli</a>
+        <a class="nav-item" href="courses_lessons.html">📚 Kurslar va Darslar <span class="badge">CRUD</span></a>
+        <a class="nav-item" href="students.html">👨‍🎓 Talabalar</a>
+        <a class="nav-item" href="assignments.html">📝 Topshiriqlar</a>
+        <a class="nav-item" href="certificates.html">🎓 Sertifikatlar <span class="badge">API</span></a>
+        <a class="nav-item" href="Infrastrukturaviy va Hisobot bo'limi.html">☁️ Cloud &amp; CI/CD</a>
+      </nav>
+    </div>
+    <div style="font-size: 12px; color: var(--muted); padding: 10px; background: var(--bg); border-radius: 8px;">
+      Holat: <strong style="color:#34d399;">Tizim faol</strong><br>
+      Versiya: <code style="color:#60a5fa;">v1.4.2</code>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>Boshqaruv paneli</h1>
+        <p>Onlayn kurslarni boshqarish tizimining umumiy ko‘rsatkichlari va tezkor o‘tishlar</p>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><span>Faol kurslar</span><strong id="dashCourses">3</strong></div>
+      <div class="stat-card"><span>Ro‘yxatdan o‘tgan talabalar</span><strong id="dashStudents" style="color:#60a5fa;">4</strong></div>
+      <div class="stat-card"><span>Topshiriqlar</span><strong id="dashAssignments" style="color:var(--warning);">3</strong></div>
+      <div class="stat-card"><span>Berilgan sertifikatlar</span><strong id="dashCerts" style="color:var(--success);">2</strong></div>
+    </div>
+
+    <div class="card">
+      <h3>Bo‘limlarga tezkor o‘tish</h3>
+      <div class="quick-links">
+        <a class="q-link" href="courses_lessons.html">📚 Kurslar va Darslar<span>Kurs qo‘shish va tahrirlash</span></a>
+        <a class="q-link" href="students.html">👨‍🎓 Talabalar<span>Guruh va o‘zlashtirish</span></a>
+        <a class="q-link" href="assignments.html">📝 Topshiriqlar<span>Vazifalar va baholash</span></a>
+        <a class="q-link" href="Infrastrukturaviy va Hisobot bo'limi.html">☁️ Cloud &amp; CI/CD<span>Hisobot va deploy holati</span></a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Mavjud kurslar vitrinasi</h3>
+      <div class="slider-wrap" id="courseSlider">
+        <div class="slider-content" id="sliderContent"></div>
+        <div class="slider-bg-icon" id="sliderBgIcon">💻</div>
+        <div class="slider-dots" id="sliderDots"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const defaultCourses = [
+        { id: 1, title: "Dasturiy ta’minot muhandisligi", lessonsCount: 5, level: "O‘rta" },
+        { id: 2, title: "Ma’lumotlar bazasi va SQL", lessonsCount: 5, level: "Boshlang‘ich" },
+        { id: 3, title: "Bulutli arxitektura va CI/CD", lessonsCount: 4, level: "Murakkab" }
+      ];
+
+      const themes = [
+        {
+          bg: "linear-gradient(135deg, #1d4ed8 0%, #312e81 55%, #0f172a 100%)",
+          icon: "⚙️",
+          desc: "Dasturiy tizimlarni loyihalash, modullarga ajratish, nazariy darslar va 30 ta test sinovi."
+        },
+        {
+          bg: "linear-gradient(135deg, #047857 0%, #065f46 55%, #0f172a 100%)",
+          icon: "🗄️",
+          desc: "Relyatsion jadvallar, SQL so‘rovlar, ma’lumotlar yaxlitligi va amaliy test moduli."
+        },
+        {
+          bg: "linear-gradient(135deg, #6d28d9 0%, #4c1d95 55%, #0f172a 100%)",
+          icon: "☁️",
+          desc: "Bulutli infratuzilma, avtomatik deploy (CI/CD) va monitoring asoslari bo‘yicha kurs."
+        },
+        {
+          bg: "linear-gradient(135deg, #b45309 0%, #78350f 55%, #0f172a 100%)",
+          icon: "🚀",
+          desc: "Nazariy darslarni ketma-ket o‘zlashtiring va 3 modul testidan 92%+ natija bilan sertifikat oling."
+        }
+      ];
+
+      function getList(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const arr = JSON.parse(raw);
+          return Array.isArray(arr) && arr.length ? arr : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function countKey(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const arr = JSON.parse(raw);
+          return Array.isArray(arr) ? arr.length : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function getCourseTheme(course, index) {
+        const t = (course.title || "").toLowerCase();
+        if (t.includes("sql") || t.includes("bazasi") || t.includes("database")) return themes[1];
+        if (t.includes("bulut") || t.includes("cloud") || t.includes("ci/cd")) return themes[2];
+        if (t.includes("muhandis") || t.includes("dastur")) return themes[0];
+        return themes[index % themes.length];
+      }
+
+      let slideIndex = 0;
+      let sliderTimer = null;
+
+      function renderSlide(idx) {
+        const courses = getList('educloud_courses', defaultCourses);
+        if (!courses.length) return;
+        slideIndex = ((idx % courses.length) + courses.length) % courses.length;
+
+        const course = courses[slideIndex];
+        const theme = getCourseTheme(course, slideIndex);
+        const lessons = course.lessonsCount || course.lessons || 5;
+
+        const sliderEl = document.getElementById('courseSlider');
+        const contentEl = document.getElementById('sliderContent');
+        const iconEl = document.getElementById('sliderBgIcon');
+        const dotsEl = document.getElementById('sliderDots');
+
+        sliderEl.style.background = theme.bg;
+        iconEl.textContent = theme.icon;
+
+        contentEl.innerHTML = `
+          <div class="slider-content">
+            <span class="slider-tag">${course.level || "O‘rta"} daraja • ${lessons} ta nazariy dars • 3 modul</span>
+            <div class="slider-title">${course.title}</div>
+            <p class="slider-desc">${theme.desc}</p>
+            <div class="slider-actions">
+              <a class="slider-btn" href="courses_lessons.html">Kursni boshlash →</a>
+            </div>
+          </div>
+        `;
+
+        dotsEl.innerHTML = courses.map((_, i) =>
+          `<button type="button" class="s-dot ${i === slideIndex ? 'active' : ''}" data-sidx="${i}" aria-label="Slayd ${i + 1}"></button>`
+        ).join('');
+
+        dotsEl.querySelectorAll('button[data-sidx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            renderSlide(Number(btn.getAttribute('data-sidx')));
+            restartSlider();
+          });
+        });
+      }
+
+      function restartSlider() {
+        if (sliderTimer) clearInterval(sliderTimer);
+        sliderTimer = setInterval(() => {
+          renderSlide(slideIndex + 1);
+        }, 3500);
+      }
+
+      function refreshDashboard() {
+        document.getElementById('dashCourses').textContent = countKey('educloud_courses', 3);
+        document.getElementById('dashStudents').textContent = countKey('educloud_students', 4);
+        document.getElementById('dashAssignments').textContent = countKey('educloud_assignments', 3);
+        document.getElementById('dashCerts').textContent = countKey('educloud_certificates', 2);
+        renderSlide(slideIndex);
+      }
+
+      window.addEventListener('pageshow', refreshDashboard);
+      refreshDashboard();
+      restartSlider();
+    })();
+  </script>
+</body>
+</html>
